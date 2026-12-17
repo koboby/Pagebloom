@@ -35,7 +35,7 @@ function App() {
 function safeRichHtml(value:string) {
   if (!value || !/[<>]/.test(value)) return '';
   const doc = new DOMParser().parseFromString(value,'text/html');
-  const allowed = new Set(['P','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','UL','OL','LI','BR','SPAN','DIV','IMG','A','FONT']);
+  const allowed = new Set(['P','H1','H2','H3','H4','PRE','HR','BLOCKQUOTE','STRONG','B','EM','I','U','UL','OL','LI','BR','SPAN','DIV','IMG','A','FONT']);
   doc.body.querySelectorAll('*').forEach(node=>{
     if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return}
     Array.from(node.attributes).forEach(attr=>{
