@@ -14,33 +14,33 @@ function cleanPastedHtml(html:string){
   if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return}
   Array.from(node.attributes).forEach(attr=>{
    const name=attr.name.toLowerCase();
-   if(node.tagName==='A'&&name==='href'&&/^https?:\\/\\//i.test(attr.value))return;
+   if(node.tagName==='A'&&name==='href'&&/^https?:\/\//i.test(attr.value))return;
    if(node.tagName==='FONT'&&['size','face','color'].includes(name))return;
    if(name==='style'){
     const el=node as HTMLElement, keep:string[]=[];
     for(const prop of ['font-size','font-family','font-weight','font-style','text-decoration','text-align','color','background-color']){
      const value=el.style.getPropertyValue(prop).trim();
-     if(value&&!/url\\s*\\(|expression|javascript/i.test(value))keep.push(prop+':'+value);
+     if(value&&!/url\s*\(|expression|javascript/i.test(value))keep.push(prop+':'+value);
     }
     if(keep.length)el.setAttribute('style',keep.join(';'));else el.removeAttribute('style');
     return;
    }
    if(!((node.tagName==='IMG'&&['src','alt'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name))) )node.removeAttribute(attr.name);
   });
-  if(node.tagName==='A'&&!/^https?:\\/\\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');
+  if(node.tagName==='A'&&!/^https?:\/\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');
  });
  return doc.body.innerHTML;
 }
 function escapeHtml(s:string){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function markdownToEditorHtml(text:string){
- const lines=text.replace(/\\r/g,'').split('\\n'), out:string[]=[];let paragraph:string[]=[];
- const inline=(s:string)=>escapeHtml(s).replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,'<a href="$2">$1</a>').replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\\*(.+?)\\*/g,'<em>$1</em>').replace(/_(.+?)_/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ const lines=text.replace(/\r/g,'').split('\n'), out:string[]=[];let paragraph:string[]=[];
+ const inline=(s:string)=>escapeHtml(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/_(.+?)_/g,'<em>$1</em>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>');
  const flush=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br/>')+'</p>');paragraph=[]}};
  for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line){flush();continue}
-  const h=line.match(/^(#{1,4})\\s+(.+)$/);if(h){flush();out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');continue}
+  const h=line.match(/^(#{1,4})\s+(.+)$/);if(h){flush();out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');continue}
   if(/^[-*_]{3,}$/.test(line)){flush();out.push('<hr/>');continue}
-  if(/^[-*+]\\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\\s*[-*+]\\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\\s*[-*+]\\s+/,''))+'</li>'),i++;i--;out.push('<ul>'+items.join('')+'</ul>');continue}
-  if(/^\\d+[.)]\\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\\s*\\d+[.)]\\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\\s*\\d+[.)]\\s+/,''))+'</li>'),i++;i--;out.push('<ol>'+items.join('')+'</ol>');continue}
+  if(/^[-*+]\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\s*[-*+]\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\s*[-*+]\s+/,''))+'</li>'),i++;i--;out.push('<ul>'+items.join('')+'</ul>');continue}
+  if(/^\d+[.)]\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\s*\d+[.)]\s+/,''))+'</li>'),i++;i--;out.push('<ol>'+items.join('')+'</ol>');continue}
   if(line.startsWith('> ')){flush();out.push('<blockquote>'+inline(line.slice(2))+'</blockquote>');continue}
   paragraph.push(line);
  }
