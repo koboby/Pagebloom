@@ -44,7 +44,7 @@ function safeRichHtml(value:string) {
         const el=node as HTMLElement, keep:string[]=[];
         for(const prop of ['font-size','font-family','font-weight','font-style','text-decoration','text-align','color','background-color']){
           const value=el.style.getPropertyValue(prop).trim();
-          if(value&&!/url\\s*\\(|expression|javascript/i.test(value))keep.push(prop+':'+value);
+          if(value&&!/url\s*\(|expression|javascript/i.test(value))keep.push(prop+':'+value);
         }
         if(keep.length)el.setAttribute('style',keep.join(';'));else el.removeAttribute('style');
         return;
@@ -52,8 +52,8 @@ function safeRichHtml(value:string) {
       const ok=(node.tagName==='IMG'&&['src','alt','title'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name));
       if(!ok)node.removeAttribute(attr.name);
     });
-    if(node.tagName==='IMG'){const src=(node as HTMLImageElement).getAttribute('src')||'';if(!/^https:\\/\\//i.test(src))node.remove();else (node as HTMLElement).setAttribute('style','max-width:100%;height:auto')}
-    if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^https?:\\/\\//i.test(href))node.removeAttribute('href')}
+    if(node.tagName==='IMG'){const src=(node as HTMLImageElement).getAttribute('src')||'';if(!/^https:\/\//i.test(src))node.remove();else (node as HTMLElement).setAttribute('style','max-width:100%;height:auto')}
+    if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^https?:\/\//i.test(href))node.removeAttribute('href')}
   });
   return doc.body.innerHTML;
 }
