@@ -23,7 +23,7 @@ export default async function handler(_req: any, res: any) {
     let chapters: any[] = [];
     if (bookIds.length) {
       const ids = '(' + bookIds.join(',') + ')';
-      chapters = await get('chapters', 'select=book_id,chapter_number,updated_at&is_published=eq.true&book_id=in.' + encodeURIComponent(ids) + '&order=chapter_number.asc');
+      chapters = await get('chapters', 'select=book_id,chapter_number&is_published=eq.true&book_id=in.' + encodeURIComponent(ids) + '&order=chapter_number.asc');
     }
     const urls: Array<{ loc: string; lastmod?: string }> = [
       { loc: siteUrl + '/' },
