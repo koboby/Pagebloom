@@ -4,11 +4,70 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f5f0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Pagebloom" />
+    <meta property="og:site_name" content="Pagebloom" />
+    <meta property="og:type" content="website" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/pagebloom.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/pagebloom.svg" />
     <meta name="description" content="A quiet corner of the internet for stories, ideas and practical knowledge. Read books and thoughtful articles online, for free." />
     <title>Pagebloom — Stories that stay with you</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Crimson+Pro:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Lato:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script><script>
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      let installEvent;
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        installEvent = event;
+        if (document.getElementById('pagebloom-install')) return;
+        const button = document.createElement('button');
+        button.id = 'pagebloom-install';
+        button.type = 'button';
+        button.textContent = 'Install Pagebloom';
+        button.setAttribute('aria-label', 'Install Pagebloom app');
+        button.style.cssText = 'position:fixed;z-index:9999;right:18px;bottom:18px;border:0;border-radius:999px;padding:13px 19px;background:#71856b;color:white;font:600 14px system-ui;box-shadow:0 8px 28px #0002;cursor:pointer';
+        button.addEventListener('click', async () => {
+          if (!installEvent) return;
+          installEvent.prompt();
+          await installEvent.userChoice;
+          installEvent = null;
+          button.remove();
+        });
+        document.body.appendChild(button);
+      });
+      const updatePageMetadata = () => {
+        const path = window.location.pathname;
+        const heading = document.querySelector('main h1');
+        if (heading && !path.startsWith('/admin')) {
+          const title = heading.textContent.trim();
+          if (title) document.title = title + ' | Pagebloom';
+        }
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+        canonical.href = window.location.origin + path;
+        let robots = document.querySelector('meta[name="robots"]');
+        if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
+        robots.content = path.startsWith('/admin') ? 'noindex, nofollow' : 'index, follow';
+        const description = document.querySelector('.article-deck, .detail-description, .hero-copy p, .info-page p, .reader-body p');
+        if (description && description.textContent.trim()) {
+          let meta = document.querySelector('meta[name="description"]');
+          if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
+          meta.content = description.textContent.trim().slice(0, 300);
+        }
+        const titleMeta = document.querySelector('meta[property="og:title"]');
+        if (titleMeta) titleMeta.content = document.title;
+      };
+      const observer = new MutationObserver(updatePageMetadata);
+      window.addEventListener('DOMContentLoaded', () => {
+        observer.observe(document.getElementById('root'), { childList: true, subtree: true, characterData: true });
+        updatePageMetadata();
+      });
+      window.addEventListener('popstate', updatePageMetadata);
+    </script>
+  </body>
 </html>
