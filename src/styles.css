@@ -31,3 +31,5 @@
 .rich-content hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 .rich-content pre{white-space:pre-wrap;padding:16px;background:var(--paper);border-radius:5px}
 @media(max-width:640px){.pb-editor-toolbar{gap:6px;padding:8px}.pb-tool-group{border-right:0;padding-right:0}.pb-editor-toolbar select{max-width:135px}.pb-rich-editor{min-height:360px;padding:18px;font-size:16px}.pb-editor-footer{font-size:9px}}
+
+.article-share-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 24px}.article-share-row>span{font-size:11px;color:var(--muted)}.article-share{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}.article-share:hover{border-color:var(--green);color:var(--green)}
