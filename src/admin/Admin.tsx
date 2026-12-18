@@ -9,7 +9,7 @@ async function compress(file:File){if(!file.type.startsWith('image/'))throw Erro
 async function upload(file:File){const blob=await compress(file);const path='content/'+crypto.randomUUID()+'.webp';const {error}=await supabase!.storage.from('pagebloom-media').upload(path,blob,{contentType:'image/webp'});if(error)throw error;return supabase!.storage.from('pagebloom-media').getPublicUrl(path).data.publicUrl}
 function cleanPastedHtml(html:string){
  const doc=new DOMParser().parseFromString(html,'text/html');
- const allowed=new Set(['P','DIV','H1','H2','H3','H4','H5','H6','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','MARK','SUP','SUB','UL','OL','LI','BLOCKQUOTE','PRE','CODE','HR','A','SPAN','FONT']);
+ const allowed=new Set(['P','DIV','H1','H2','H3','H4','H5','H6','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','MARK','SUP','SUB','UL','OL','LI','BLOCKQUOTE','PRE','CODE','HR','A','SPAN','FONT','IMG']);
  doc.body.querySelectorAll('*').forEach(node=>{
   if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return}
   Array.from(node.attributes).forEach(attr=>{
@@ -27,7 +27,7 @@ function cleanPastedHtml(html:string){
    }
    if(!((node.tagName==='IMG'&&['src','alt'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name))) )node.removeAttribute(attr.name);
   });
-  if(node.tagName==='A'&&!/^https?:\/\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');
+  if(node.tagName==='A'&&!/^https?:\/\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');\n  if(node.tagName==='IMG'&&!/^https?:\/\//i.test(node.getAttribute('src')||''))node.remove();
  });
  return doc.body.innerHTML;
 }
