@@ -53,7 +53,7 @@ function safeRichHtml(value:string) {
       if(!ok)node.removeAttribute(attr.name);
     });
     if(node.tagName==='IMG'){const src=(node as HTMLImageElement).getAttribute('src')||'';if(!/^https:\/\//i.test(src))node.remove();else (node as HTMLElement).setAttribute('style','max-width:100%;height:auto')}
-    if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^(https?:\\/\\/|\\/(?!\\/)|#)/i.test(href))node.removeAttribute('href');else if(/^https?:\\/\\//i.test(href)){node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer')}}
+    if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^(https?:[/][/]|[/](?![/])|#)/i.test(href))node.removeAttribute('href');else if(/^https?:[/][/]/i.test(href)){node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer')}}
   });
   return doc.body.innerHTML;
 }
