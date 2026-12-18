@@ -27,7 +27,8 @@ function cleanPastedHtml(html:string){
    }
    if(!((node.tagName==='IMG'&&['src','alt'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name))) )node.removeAttribute(attr.name);
   });
-  if(node.tagName==='A'&&!/^https?:\/\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');\n  if(node.tagName==='IMG'&&!/^https?:\/\//i.test(node.getAttribute('src')||''))node.remove();
+  if(node.tagName==='A'&&!/^https?:\/\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');
+  if(node.tagName==='IMG'&&!/^https?:\/\//i.test(node.getAttribute('src')||''))node.remove();
  });
  return doc.body.innerHTML;
 }
