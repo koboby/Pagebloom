@@ -7,6 +7,45 @@ const OWNER='ummuunaysah2006@gmail.com';
 const slug=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function compress(file:File){if(!file.type.startsWith('image/'))throw Error('Choose an image.');const bmp=await createImageBitmap(file);const c=document.createElement('canvas');let w=bmp.width,h=bmp.height;if(Math.max(w,h)>1800){const r=1800/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}c.width=w;c.height=h;c.getContext('2d')!.drawImage(bmp,0,0,w,h);bmp.close();for(let i=0;i<15;i++){const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/webp',Math.max(.35,.9-i*.04)));if(b&&b.size<102400)return b;const n=document.createElement('canvas');n.width=Math.max(360,Math.round(c.width*.82));n.height=Math.max(360,Math.round(c.height*.82));n.getContext('2d')!.drawImage(c,0,0,n.width,n.height);c.width=n.width;c.height=n.height;c.getContext('2d')!.drawImage(n,0,0)}throw Error('Could not compress this image below 100 KB. Try a smaller image.')}
 async function upload(file:File){const blob=await compress(file);const path='content/'+crypto.randomUUID()+'.webp';const {error}=await supabase!.storage.from('pagebloom-media').upload(path,blob,{contentType:'image/webp'});if(error)throw error;return supabase!.storage.from('pagebloom-media').getPublicUrl(path).data.publicUrl}
+function cleanPastedHtml(html:string){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const allowed=new Set(['P','DIV','H1','H2','H3','H4','H5','H6','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','MARK','SUP','SUB','UL','OL','LI','BLOCKQUOTE','PRE','CODE','HR','A','SPAN','FONT']);
+ doc.body.querySelectorAll('*').forEach(node=>{
+  if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return}
+  Array.from(node.attributes).forEach(attr=>{
+   const name=attr.name.toLowerCase();
+   if(node.tagName==='A'&&name==='href'&&/^https?:\\/\\//i.test(attr.value))return;
+   if(node.tagName==='FONT'&&['size','face','color'].includes(name))return;
+   if(name==='style'){
+    const el=node as HTMLElement, keep:string[]=[];
+    for(const prop of ['font-size','font-family','font-weight','font-style','text-decoration','text-align','color','background-color']){
+     const value=el.style.getPropertyValue(prop).trim();
+     if(value&&!/url\\s*\\(|expression|javascript/i.test(value))keep.push(prop+':'+value);
+    }
+    if(keep.length)el.setAttribute('style',keep.join(';'));else el.removeAttribute('style');
+    return;
+   }
+   if(!((node.tagName==='IMG'&&['src','alt'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name))) )node.removeAttribute(attr.name);
+  });
+  if(node.tagName==='A'&&!/^https?:\\/\\//i.test(node.getAttribute('href')||''))node.removeAttribute('href');
+ });
+ return doc.body.innerHTML;
+}
+function escapeHtml(s:string){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function markdownToEditorHtml(text:string){
+ const lines=text.replace(/\\r/g,'').split('\\n'), out:string[]=[];let paragraph:string[]=[];
+ const inline=(s:string)=>escapeHtml(s).replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,'<a href="$2">$1</a>').replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\\*(.+?)\\*/g,'<em>$1</em>').replace(/_(.+?)_/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ const flush=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br/>')+'</p>');paragraph=[]}};
+ for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line){flush();continue}
+  const h=line.match(/^(#{1,4})\\s+(.+)$/);if(h){flush();out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');continue}
+  if(/^[-*_]{3,}$/.test(line)){flush();out.push('<hr/>');continue}
+  if(/^[-*+]\\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\\s*[-*+]\\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\\s*[-*+]\\s+/,''))+'</li>'),i++;i--;out.push('<ul>'+items.join('')+'</ul>');continue}
+  if(/^\\d+[.)]\\s+/.test(line)){flush();const items:string[]=[];while(i<lines.length&&/^\\s*\\d+[.)]\\s+/.test(lines[i]))items.push('<li>'+inline(lines[i].replace(/^\\s*\\d+[.)]\\s+/,''))+'</li>'),i++;i--;out.push('<ol>'+items.join('')+'</ol>');continue}
+  if(line.startsWith('> ')){flush();out.push('<blockquote>'+inline(line.slice(2))+'</blockquote>');continue}
+  paragraph.push(line);
+ }
+ flush();return out.join('')||'<p></p>';
+}
 function Editor({value,onChange,onImage}:{value:string,onChange:(s:string)=>void,onImage:(f:File)=>void}){
  const ref=useRef<HTMLDivElement>(null),pick=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(ref.current&&ref.current.innerHTML!==value)ref.current.innerHTML=value||'<p></p>'},[value]);
@@ -18,10 +57,10 @@ function Editor({value,onChange,onImage}:{value:string,onChange:(s:string)=>void
    <div className="pb-tool-group"><select aria-label="Paragraph style" defaultValue="p" onChange={e=>cmd('formatBlock',e.target.value)}><option value="p">Normal text</option><option value="h1">Title</option><option value="h2">Heading 1</option><option value="h3">Heading 2</option><option value="h4">Heading 3</option><option value="blockquote">Quote</option><option value="pre">Code block</option></select>
    <select aria-label="Google font family" defaultValue="Lora" onChange={e=>cmd('fontName',e.target.value)}>{fonts.map(f=><option key={f} value={f}>{f}</option>)}</select>
    <select aria-label="Text size" defaultValue="3" onChange={e=>cmd('fontSize',e.target.value)}><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Extra large</option><option value="6">Display</option><option value="7">Huge</option></select></div>
-   <div className="pb-tool-group"><button type="button" title="Bold" aria-label="Bold" onClick={()=>cmd('bold')}><b>B</b></button><button type="button" title="Italic" aria-label="Italic" onClick={()=>cmd('italic')}><i>I</i></button><button type="button" title="Underline" aria-label="Underline" onClick={()=>cmd('underline')}><u>U</u></button><button type="button" title="Bulleted list" onClick={()=>cmd('insertUnorderedList')}>• List</button><button type="button" title="Numbered list" onClick={()=>cmd('insertOrderedList')}>1. List</button></div>
+   <div className="pb-tool-group"><button type="button" title="Bold" aria-label="Bold" onClick={()=>cmd('bold')}><b>B</b></button><button type="button" title="Italic" aria-label="Italic" onClick={()=>cmd('italic')}><i>I</i></button><button type="button" title="Underline" aria-label="Underline" onClick={()=>cmd('underline')}><u>U</u></button><button type="button" title="Strikethrough" aria-label="Strikethrough" onClick={()=>cmd('strikeThrough')}><s>S</s></button><button type="button" title="Bulleted list" onClick={()=>cmd('insertUnorderedList')}>• List</button><button type="button" title="Numbered list" onClick={()=>cmd('insertOrderedList')}>1. List</button></div>
    <div className="pb-tool-group"><button type="button" title="Add link" onClick={link}>↗ Link</button><button type="button" title="Insert divider" onClick={()=>cmd('insertHorizontalRule')}>― Divider</button><button type="button" title="Undo" onClick={()=>cmd('undo')}>↶</button><button type="button" title="Redo" onClick={()=>cmd('redo')}>↷</button><button type="button" title="Clear formatting" onClick={()=>cmd('removeFormat')}>Clear</button><button type="button" onClick={()=>pick.current?.click()}><ImagePlus size={14}/> Image</button><input ref={pick} hidden type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f)onImage(f);e.target.value=''}}/></div>
   </div>
-  <div ref={ref} className="pb-rich-editor" contentEditable suppressContentEditableWarning role="textbox" aria-label="Write your chapter or article" aria-multiline="true" onInput={e=>onChange(e.currentTarget.innerHTML)} data-placeholder="Start writing your story…"/>
+  <div ref={ref} className="pb-rich-editor" contentEditable suppressContentEditableWarning role="textbox" aria-label="Write your chapter or article" aria-multiline="true" onInput={e=>onChange(e.currentTarget.innerHTML)} onPaste={e=>{e.preventDefault();const html=e.clipboardData.getData('text/html');const plain=e.clipboardData.getData('text/plain');const inserted=html?cleanPastedHtml(html):markdownToEditorHtml(plain);ref.current?.focus();document.execCommand('insertHTML',false,inserted);if(ref.current)onChange(ref.current.innerHTML)}} data-placeholder="Start writing your story…"/>
   <div className="pb-editor-footer"><span>Writing canvas</span><span>Google Fonts · headings · lists · quotes · links · images</span><span>Images auto-compressed below 100 KB</span></div>
  </div>
 }
