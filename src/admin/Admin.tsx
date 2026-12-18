@@ -14,7 +14,7 @@ function cleanPastedHtml(html:string){
   if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return}
   Array.from(node.attributes).forEach(attr=>{
    const name=attr.name.toLowerCase();
-   if(node.tagName==='A'&&name==='href'&&/^(https?:[/][/]|[/](?![/])|#)/i.test(attr.value))return;
+   if(node.tagName==='A'&&name==='href'&&/^(https?:\x2f\x2f|\x2f(?!\x2f)|#)/i.test(attr.value))return;
    if(node.tagName==='FONT'&&['size','face','color'].includes(name))return;
    if(name==='style'){
     const el=node as HTMLElement, keep:string[]=[];
@@ -27,7 +27,7 @@ function cleanPastedHtml(html:string){
    }
    if(!((node.tagName==='IMG'&&['src','alt'].includes(name))||(node.tagName==='A'&&['href','title'].includes(name))||(node.tagName==='FONT'&&['size','face','color'].includes(name))) )node.removeAttribute(attr.name);
   });
-  if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^(https?:[/][/]|[/](?![/])|#)/i.test(href))node.removeAttribute('href');else if(/^https?:[/][/]/i.test(href)){node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer')}}
+  if(node.tagName==='A'){const href=node.getAttribute('href')||'';if(!/^(https?:\x2f\x2f|\x2f(?!\x2f)|#)/i.test(href))node.removeAttribute('href');else if(/^https?:\x2f\x2f/i.test(href)){node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer')}}
   if(node.tagName==='IMG'&&!/^https?:\/\//i.test(node.getAttribute('src')||''))node.remove();
  });
  return doc.body.innerHTML;
@@ -56,7 +56,7 @@ function Editor({value,onChange,onImage}:{value:string,onChange:(s:string)=>void
  const rememberSelection=()=>{const sel=window.getSelection();if(sel?.rangeCount&&ref.current?.contains(sel.anchorNode))savedRange.current=sel.getRangeAt(0).cloneRange()};
  const restoreSelection=()=>{if(!savedRange.current)return;const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(savedRange.current)};
  const openLinkEditor=()=>{rememberSelection();restoreSelection();const sel=window.getSelection(),node=sel?.anchorNode,element=node instanceof Element?node:node?.parentElement,existing=element?.closest('a');setHasSelectedLink(!!existing);setLinkUrl(existing?.getAttribute('href')||'');setLinkOpen(true)};
- const saveLink=()=>{const raw=linkUrl.trim();if(!raw)return;const safe=/^https?:[/][/]/i.test(raw)||(/^[/](?![/])/.test(raw))||raw.startsWith('#');if(!safe){window.alert('Use a full https:// address or a Pagebloom page path beginning with /.');return}restoreSelection();const sel=window.getSelection(),node=sel?.anchorNode,element=node instanceof Element?node:node?.parentElement,existing=element?.closest('a');if(existing){existing.setAttribute('href',raw)}else if(sel?.rangeCount&&!sel.getRangeAt(0).collapsed){document.execCommand('createLink',false,raw)}else{const label=raw;document.execCommand('insertHTML',false,'<a href="'+raw.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'">'+label.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>')}if(ref.current){ref.current.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href')||'';if(/^https?:[/][/]/i.test(href)){a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')}else{a.removeAttribute('target');a.removeAttribute('rel')}});onChange(ref.current.innerHTML)}setLinkOpen(false)};
+ const saveLink=()=>{const raw=linkUrl.trim();if(!raw)return;const safe=/^https?:\x2f\x2f/i.test(raw)||(/^\x2f(?!\x2f)/.test(raw))||raw.startsWith('#');if(!safe){window.alert('Use a full https:// address or a Pagebloom page path beginning with /.');return}restoreSelection();const sel=window.getSelection(),node=sel?.anchorNode,element=node instanceof Element?node:node?.parentElement,existing=element?.closest('a');if(existing){existing.setAttribute('href',raw)}else if(sel?.rangeCount&&!sel.getRangeAt(0).collapsed){document.execCommand('createLink',false,raw)}else{const label=raw;document.execCommand('insertHTML',false,'<a href="'+raw.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'">'+label.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>')}if(ref.current){ref.current.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href')||'';if(/^https?:\x2f\x2f/i.test(href)){a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')}else{a.removeAttribute('target');a.removeAttribute('rel')}});onChange(ref.current.innerHTML)}setLinkOpen(false)};
  const removeLink=()=>{restoreSelection();const sel=window.getSelection(),node=sel?.anchorNode,element=node instanceof Element?node:node?.parentElement,existing=element?.closest('a');if(existing)existing.replaceWith(document.createTextNode(existing.textContent||existing.getAttribute('href')||''));else document.execCommand('unlink');if(ref.current)onChange(ref.current.innerHTML);setLinkOpen(false)};
  const fonts=['Lora','Merriweather','Crimson Pro','Libre Baskerville','Cormorant Garamond','Playfair Display','EB Garamond','Source Serif 4','DM Sans','Inter','Roboto','Open Sans','Nunito','Poppins','Montserrat','Lato','Source Sans 3','Georgia','Arial','Verdana','Times New Roman'];
  return <div className="pb-editor-wrap">
