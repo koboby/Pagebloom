@@ -1,3 +1,4 @@
+declare const process: { env: Record<string, string | undefined> };
 const baseUrl = (process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 const siteUrl = 'https://pagebloom-koboby.vercel.app';
