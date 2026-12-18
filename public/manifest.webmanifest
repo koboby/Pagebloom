@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Pagebloom — Free Books & Reading",
+  "short_name": "Pagebloom",
+  "description": "A quiet corner for stories, ideas and free reading.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "orientation": "portrait-primary",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "/icons/pagebloom.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/pagebloom-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
