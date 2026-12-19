@@ -83,3 +83,16 @@
 .veltro-promo-copy a{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:11px;font-weight:700}
 .veltro-promo-copy a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.veltro-promo{grid-template-columns:1fr;gap:14px;padding:18px;margin-top:30px}.veltro-promo-brand{flex-direction:row;align-items:center;gap:13px}.veltro-promo-brand img{width:76px;height:48px}.veltro-promo-copy h3{font-size:21px}}
+
+
+.pb-analytics-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.pb-analytics-card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.pb-analytics-card small{color:var(--muted);font-size:13px}
+.pb-analytics-card strong{font-size:30px;letter-spacing:-1px}
+.pb-visitor-table{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pb-visitor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,auto);gap:18px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.pb-visitor-row:last-child{border-bottom:0}
+.pb-visitor-row span{overflow-wrap:anywhere}
+.pb-visitor-row time{color:var(--muted);white-space:nowrap}
+.pb-visitor-head{background:var(--paper);font-size:12px}
+@media(max-width:680px){.pb-analytics-cards{grid-template-columns:1fr}.pb-visitor-row{grid-template-columns:1fr;gap:5px}.pb-visitor-row time{white-space:normal}}
