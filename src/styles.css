@@ -61,3 +61,11 @@
 .article-body img{display:block;max-width:100%;height:auto;margin:1.6em auto;border-radius:6px}
 .article-body pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--paper);border-radius:5px}
 @media(max-width:640px){.article-body{font-size:17px;line-height:1.85}.article-body h1{font-size:1.65em}.article-body h2{font-size:1.4em}.pb-link-editor-popover{padding:11px}}
+
+/* Sharing controls for books and chapters */
+.book-share-row,.reader-share-row{margin-top:16px}
+.page-share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.page-share-actions .article-share{min-height:38px}
+.reader-share-row .article-share{padding:8px 11px;font-size:11px}
+.rich-content a{overflow-wrap:anywhere}
+@media(max-width:640px){.page-share-actions{width:100%}.page-share-actions .article-share{flex:1;justify-content:center}}
