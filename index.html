@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#f7f5f0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Pagebloom" />
-    <meta property="og:site_name" content="Pagebloom" />
+    <meta name="apple-mobile-web-app-title" content="Openleaf" />
+    <meta property="og:site_name" content="Openleaf" />
     <meta property="og:type" content="website" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/pagebloom.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/pagebloom.svg" />
     <meta name="description" content="A quiet corner of the internet for stories, ideas and practical knowledge. Read books and thoughtful articles online, for free." />
-    <title>Pagebloom — Stories that stay with you</title>
+    <title>Openleaf — Stories that stay with you</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Crimson+Pro:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Lato:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -24,12 +24,12 @@
       window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         installEvent = event;
-        if (document.getElementById('pagebloom-install')) return;
+        if (document.getElementById('openleaf-install')) return;
         const button = document.createElement('button');
-        button.id = 'pagebloom-install';
+        button.id = 'openleaf-install';
         button.type = 'button';
-        button.textContent = 'Install Pagebloom';
-        button.setAttribute('aria-label', 'Install Pagebloom app');
+        button.textContent = 'Install Openleaf';
+        button.setAttribute('aria-label', 'Install Openleaf app');
         button.style.cssText = 'position:fixed;z-index:9999;right:18px;bottom:18px;border:0;border-radius:999px;padding:13px 19px;background:#71856b;color:white;font:600 14px system-ui;box-shadow:0 8px 28px #0002;cursor:pointer';
         button.addEventListener('click', async () => {
           if (!installEvent) return;
@@ -45,7 +45,7 @@
         const heading = document.querySelector('main h1');
         if (heading && !path.startsWith('/admin')) {
           const title = heading.textContent.trim();
-          if (title) document.title = title + ' | Pagebloom';
+          if (title) document.title = title + ' | Openleaf';
         }
         let canonical = document.querySelector('link[rel="canonical"]');
         if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
