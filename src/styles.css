@@ -69,3 +69,17 @@
 .reader-share-row .article-share{padding:8px 11px;font-size:11px}
 .rich-content a{overflow-wrap:anywhere}
 @media(max-width:640px){.page-share-actions{width:100%}.page-share-actions .article-share{flex:1;justify-content:center}}
+
+/* Veltro Biz recommendation on business-topic content only */
+.veltro-promo{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:center;margin:38px 0 12px;padding:22px 24px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.veltro-promo-brand{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.veltro-promo-brand img{width:118px;height:72px;object-fit:contain;object-position:left center}
+.veltro-promo-brand div{display:grid;gap:4px}
+.veltro-promo-brand strong{font-size:14px;letter-spacing:-.2px}
+.veltro-promo-brand span{font-size:10px;color:var(--muted)}
+.veltro-promo-copy .eyebrow{font-size:8px}
+.veltro-promo-copy h3{font:500 23px/1.25 var(--serif);margin:9px 0}
+.veltro-promo-copy p{font-size:11px;line-height:1.7;color:var(--muted);margin:0 0 13px}
+.veltro-promo-copy a{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:11px;font-weight:700}
+.veltro-promo-copy a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.veltro-promo{grid-template-columns:1fr;gap:14px;padding:18px;margin-top:30px}.veltro-promo-brand{flex-direction:row;align-items:center;gap:13px}.veltro-promo-brand img{width:76px;height:48px}.veltro-promo-copy h3{font-size:21px}}
