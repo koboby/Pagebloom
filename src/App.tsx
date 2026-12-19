@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, ChevronDown, Clock3, Command, Copy, Leaf, List, Menu, Moon, Search, Share2, Sun, X } from 'lucide-react'
 import { articles, books, topics } from './content'
 import AdminApp from './admin/Admin'
@@ -10,6 +10,7 @@ const SiteContentContext = createContext<SiteContent>({ books, articles, topics,
 function useSiteContent() { return useContext(SiteContentContext) }
 
 function App() {
+  const location = useLocation()
   const [content,setContent] = useState<SiteContent>({books,articles,topics,error:''})
   useEffect(() => {
     let active = true
@@ -66,6 +67,19 @@ function App() {
     load()
     return () => { active=false }
   },[]);
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin') || !supabase) return
+    try {
+      let visitorId = localStorage.getItem('openleaf-visitor-id')
+      if (!visitorId) {
+        visitorId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'v-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+        localStorage.setItem('openleaf-visitor-id', visitorId)
+      }
+      void supabase.from('visitor_events').insert({ visitor_id: visitorId, page_path: location.pathname + location.search, referrer: document.referrer || null }).then(({ error }) => {
+        if (error) console.warn('Openleaf visit tracking unavailable:', error.message)
+      })
+    } catch (error) { console.warn('Openleaf visit tracking unavailable:', error) }
+  }, [location.pathname, location.search])
   const [dark,setDark] = useState(() => localStorage.getItem('openleaf-theme') === 'dark')
   const [searchOpen,setSearchOpen] = useState(false)
   const [query,setQuery] = useState('')
