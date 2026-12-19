@@ -1,4 +1,4 @@
-const CACHE = 'pagebloom-shell-v1';
+const CACHE = 'openleaf-shell-v2';
 const SHELL = ['/','/manifest.webmanifest','/icons/pagebloom.svg','/icons/pagebloom-maskable.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
