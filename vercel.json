@@ -5,6 +5,14 @@
       "destination": "/api/sitemap.xml"
     },
     {
+      "source": "/books/:slug",
+      "destination": "/api/share?type=book&slug=:slug"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/share?type=article&slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
