@@ -65,7 +65,7 @@ function linkifyHtml(html:string) {
     const parent=current.parentElement;
     if(parent && !parent.closest('a,code,pre,script,style')) nodes.push(current as Text);
   }
-  const urlPattern=/(https?:\\/\\/[^\\s<>"']+|www\\.[^\\s<>"']+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}(?:\\/[^\\s<>"']*)?)/gi;
+  const urlPattern=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s<>"']*)?)/gi;
   nodes.forEach(node=>{
     const text=node.nodeValue||''; const fragment=doc.createDocumentFragment(); let last=0; let match:RegExpExecArray|null;
     urlPattern.lastIndex=0;
@@ -74,7 +74,7 @@ function linkifyHtml(html:string) {
       while(/[.,!?;:)]$/.test(raw)){trailing=raw.slice(-1)+trailing;raw=raw.slice(0,-1)}
       if(!raw)continue;
       fragment.append(doc.createTextNode(text.slice(last,match.index)));
-      const anchor=doc.createElement('a'); anchor.href=/^https?:\\/\\//i.test(raw)?raw:'https://'+raw; anchor.textContent=raw; anchor.target='_blank'; anchor.rel='noopener noreferrer'; fragment.append(anchor);
+      const anchor=doc.createElement('a'); anchor.href=/^https?:\/\//i.test(raw)?raw:'https://'+raw; anchor.textContent=raw; anchor.target='_blank'; anchor.rel='noopener noreferrer'; fragment.append(anchor);
       if(trailing)fragment.append(doc.createTextNode(trailing));
       last=match.index+match[0].length;
     }
