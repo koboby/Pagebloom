@@ -174,3 +174,18 @@
 .jobs-admin-actions>button[type=button]{padding:10px 16px;border:1px solid var(--line);background:var(--surface);border-radius:4px;color:var(--text)}
 @media(max-width:760px){.jobs-grid{grid-template-columns:1fr}.job-detail-layout{grid-template-columns:1fr;gap:25px}.job-apply-panel{position:static;order:-1}.job-detail{padding-top:35px}.jobs-admin-fields{grid-template-columns:1fr}}
 @media(max-width:600px){.job-card{padding:18px}.job-card h2{font-size:21px}.job-card-bottom{align-items:flex-start;flex-direction:column}.job-detail-meta{gap:11px;font-size:11px}}
+
+
+/* Richer job cards and application support */
+.job-card-description{font-size:12px;line-height:1.75;color:var(--muted);margin:8px 0 12px}
+.job-card-requirements{padding:11px 12px;margin:0 0 18px;background:var(--bg);border-radius:4px}
+.job-card-requirements strong{display:block;margin-bottom:5px;font-size:10px;color:var(--text)}
+.job-card-requirements p{margin:0;font-size:10px;line-height:1.65;color:var(--muted)}
+.job-detail-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.job-detail-facts dl>div{padding:13px;border:1px solid var(--line);border-radius:5px}
+.job-detail-facts dt{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.job-detail-facts dd{margin:0;font-size:12px;font-weight:600;color:var(--text)}
+.job-ad-notice{padding:12px;margin:-2px -2px 18px;background:var(--bg);border:1px dashed var(--line);text-align:center}
+.job-ad-notice span{font-size:8px;letter-spacing:1px;color:var(--muted)}
+.job-ad-notice p{display:block;margin:6px 0 0;font-size:10px;line-height:1.5}
+@media(max-width:600px){.job-detail-facts dl{grid-template-columns:1fr}}
