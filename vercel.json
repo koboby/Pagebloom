@@ -13,6 +13,10 @@
       "destination": "/api/share?type=article&slug=:slug"
     },
     {
+      "source": "/jobs/:slug",
+      "destination": "/api/share?type=job&slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
