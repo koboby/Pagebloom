@@ -21,14 +21,14 @@ export default async function handler(req, res) {
     res.status(response.status).send(html)
   }
 
-  if (!['book', 'article'].includes(type) || !slug) return fallback()
+  if (!['book', 'article', 'job'].includes(type) || !slug) return fallback()
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
   const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
   if (!supabaseUrl || !anonKey) return fallback()
 
   try {
-    const table = type === 'book' ? 'books' : 'articles'
+    const table = type === 'book' ? 'books' : type === 'job' ? 'jobs' : 'articles'
     const endpoint = new URL(`/rest/v1/${table}`, supabaseUrl)
     endpoint.searchParams.set('select', '*')
     endpoint.searchParams.set('slug', `eq.${slug}`)
@@ -43,19 +43,20 @@ export default async function handler(req, res) {
     const item = rows[0]
     if (!item) return fallback()
 
-    const title = String(item.title || (type === 'book' ? 'Book' : 'Article'))
-    const subtitle = type === 'book' ? plainText(item.subtitle) : ''
+    const title = String(item.title || (type === 'book' ? 'Book' : type === 'job' ? 'Job opportunity' : 'Article'))
+    const subtitle = type === 'book' ? plainText(item.subtitle) : type === 'job' ? plainText(item.company_name) : ''
     const description = plainText(item.excerpt || item.description || item.subtitle || item.body).slice(0, 280)
       || `Read ${title} on Openleaf.`
     const imageValue = item.cover_url || item.image_url || item.featured_image_url || item.cover_image_url || ''
     const image = /^https?:\/\//i.test(imageValue) ? imageValue : ''
-    const pageUrl = new URL(type === 'book' ? `/books/${encodeURIComponent(slug)}` : `/blog/${encodeURIComponent(slug)}`, origin).toString()
+    const pagePath = type === 'book' ? `/books/${encodeURIComponent(slug)}` : type === 'job' ? `/jobs/${encodeURIComponent(slug)}` : `/blog/${encodeURIComponent(slug)}`
+    const pageUrl = new URL(pagePath, origin).toString()
     const fullTitle = subtitle ? `${title} — ${subtitle} | Openleaf` : `${title} | Openleaf`
 
     const indexResponse = await fetch(new URL('/index.html', origin))
     let html = await indexResponse.text()
     const meta = [
-      ['property', 'og:type', type === 'article' ? 'article' : 'book'],
+      ['property', 'og:type', type === 'book' ? 'book' : 'article'],
       ['property', 'og:site_name', 'Openleaf'],
       ['property', 'og:title', fullTitle],
       ['property', 'og:description', description],
