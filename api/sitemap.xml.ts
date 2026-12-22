@@ -21,9 +21,10 @@ export default async function handler(_req: any, res: any) {
     return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
   };
   try {
-    const [books, articles] = await Promise.all([
+    const [books, articles, jobs] = await Promise.all([
       get('books', 'select=id,slug,updated_at&is_published=eq.true&order=updated_at.desc'),
-      get('articles', 'select=slug,updated_at,published_at&is_published=eq.true&order=updated_at.desc')
+      get('articles', 'select=slug,updated_at,published_at&is_published=eq.true&order=updated_at.desc'),
+      get('jobs', 'select=slug,updated_at,published_at&is_published=eq.true&order=updated_at.desc')
     ]);
     const bookIds = (books || []).map((book: any) => book.id).filter(Boolean);
     let chapters: any[] = [];
@@ -35,6 +36,7 @@ export default async function handler(_req: any, res: any) {
       { loc: siteUrl + '/' },
       { loc: siteUrl + '/books' },
       { loc: siteUrl + '/blog' },
+      { loc: siteUrl + '/jobs' },
       { loc: siteUrl + '/topics' }
     ];
     const publishedBooks = books || [];
@@ -45,6 +47,7 @@ export default async function handler(_req: any, res: any) {
       if (slug) urls.push({ loc: siteUrl + '/books/' + encodeURIComponent(String(slug)) + '/chapter-' + chapter.chapter_number, lastmod: validDate(chapter.created_at) });
     }
     for (const article of articles || []) urls.push({ loc: siteUrl + '/blog/' + encodeURIComponent(article.slug), lastmod: validDate(article.updated_at || article.published_at) });
+    for (const job of jobs || []) urls.push({ loc: siteUrl + '/jobs/' + encodeURIComponent(job.slug), lastmod: validDate(job.updated_at || job.published_at) });
     const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       urls.map(url => '<url><loc>' + xmlEscape(url.loc) + '</loc>' + (url.lastmod ? '<lastmod>' + url.lastmod + '</lastmod>' : '') + '</url>').join('') +
