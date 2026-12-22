@@ -69,16 +69,23 @@ function App() {
   },[]);
   useEffect(() => {
     if (location.pathname.startsWith('/admin') || !supabase) return
-    try {
-      let visitorId = localStorage.getItem('openleaf-visitor-id')
-      if (!visitorId) {
-        visitorId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'v-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
-        localStorage.setItem('openleaf-visitor-id', visitorId)
-      }
-      void supabase.from('visitor_events').insert({ visitor_id: visitorId, page_path: location.pathname + location.search, referrer: document.referrer || null }).then(({ error }) => {
+    let active = true
+    async function trackPublicVisit() {
+      try {
+        // Exclude the signed-in site owner even when viewing public reading pages.
+        const { data: { session } } = await supabase!.auth.getSession()
+        if (!active || session?.user.email?.toLowerCase() === 'ummuunaysah2006@gmail.com') return
+        let visitorId = localStorage.getItem('openleaf-visitor-id')
+        if (!visitorId) {
+          visitorId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'v-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+          localStorage.setItem('openleaf-visitor-id', visitorId)
+        }
+        const { error } = await supabase!.from('visitor_events').insert({ visitor_id: visitorId, page_path: location.pathname + location.search, referrer: document.referrer || null })
         if (error) console.warn('Openleaf visit tracking unavailable:', error.message)
-      })
-    } catch (error) { console.warn('Openleaf visit tracking unavailable:', error) }
+      } catch (error) { console.warn('Openleaf visit tracking unavailable:', error) }
+    }
+    void trackPublicVisit()
+    return () => { active = false }
   }, [location.pathname, location.search])
   const [dark,setDark] = useState(() => localStorage.getItem('openleaf-theme') === 'dark')
   const [searchOpen,setSearchOpen] = useState(false)
