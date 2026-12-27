@@ -21,14 +21,14 @@ export default async function handler(req, res) {
     res.status(response.status).send(html)
   }
 
-  if (!['book', 'article', 'job'].includes(type) || !slug) return fallback()
+  if (!['book', 'article', 'job', 'opportunity'].includes(type) || !slug) return fallback()
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
   const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
   if (!supabaseUrl || !anonKey) return fallback()
 
   try {
-    const table = type === 'book' ? 'books' : type === 'job' ? 'jobs' : 'articles'
+    const table = type === 'book' ? 'books' : type === 'job' ? 'jobs' : type === 'opportunity' ? 'opportunities' : 'articles'
     const endpoint = new URL(`/rest/v1/${table}`, supabaseUrl)
     endpoint.searchParams.set('select', '*')
     endpoint.searchParams.set('slug', `eq.${slug}`)
@@ -43,21 +43,21 @@ export default async function handler(req, res) {
     const item = rows[0]
     if (!item) return fallback()
 
-    const title = String(item.title || (type === 'book' ? 'Book' : type === 'job' ? 'Job opportunity' : 'Article'))
-    const subtitle = type === 'book' ? plainText(item.subtitle) : type === 'job' ? plainText(item.company_name) : ''
+    const title = String(item.title || (type === 'book' ? 'Book' : type === 'job' ? 'Job opportunity' : type === 'opportunity' ? 'Scholarship or grant' : 'Article'))
+    const subtitle = type === 'book' ? plainText(item.subtitle) : type === 'job' ? plainText(item.company_name) : type === 'opportunity' ? plainText(item.provider) : ''
     const description = plainText(item.excerpt || item.description || item.subtitle || item.body).slice(0, 280)
-      || `Read ${title} on Openleaf.`
+      || `Read ${title} on Naija Openleaf.`
     const imageValue = item.cover_url || item.image_url || item.featured_image_url || item.cover_image_url || ''
     const image = /^https?:\/\//i.test(imageValue) ? imageValue : ''
-    const pagePath = type === 'book' ? `/books/${encodeURIComponent(slug)}` : type === 'job' ? `/jobs/${encodeURIComponent(slug)}` : `/blog/${encodeURIComponent(slug)}`
+    const pagePath = type === 'book' ? `/books/${encodeURIComponent(slug)}` : type === 'job' ? `/jobs/${encodeURIComponent(slug)}` : type === 'opportunity' ? `/opportunities/${encodeURIComponent(slug)}` : `/blog/${encodeURIComponent(slug)}`
     const pageUrl = new URL(pagePath, origin).toString()
-    const fullTitle = subtitle ? `${title} — ${subtitle} | Openleaf` : `${title} | Openleaf`
+    const fullTitle = subtitle ? `${title} — ${subtitle} | Naija Openleaf` : `${title} | Openleaf`
 
     const indexResponse = await fetch(new URL('/index.html', origin))
     let html = await indexResponse.text()
     const meta = [
       ['property', 'og:type', type === 'book' ? 'book' : 'article'],
-      ['property', 'og:site_name', 'Openleaf'],
+      ['property', 'og:site_name', 'Naija Openleaf'],
       ['property', 'og:title', fullTitle],
       ['property', 'og:description', description],
       ['property', 'og:url', pageUrl],
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300')
     res.status(200).send(html)
   } catch (error) {
-    console.error('Openleaf share metadata error:', error)
+    console.error('Naija Openleaf share metadata error:', error)
     return fallback()
   }
 }
