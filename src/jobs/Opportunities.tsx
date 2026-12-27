@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, ExternalLink, BadgeCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, ExternalLink } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type Opportunity = {
