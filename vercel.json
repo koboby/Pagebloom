@@ -17,6 +17,10 @@
       "destination": "/api/share?type=job&slug=:slug"
     },
     {
+      "source": "/opportunities/:slug",
+      "destination": "/api/share?type=opportunity&slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
