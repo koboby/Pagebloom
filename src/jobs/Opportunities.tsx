@@ -11,8 +11,8 @@ type Opportunity = {
   is_verified:boolean
 }
 const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-') }
-const dateLabel = (value:string|null) => value ? new Date(value+'T00:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : 'Not specified'
-const upcoming = (item:Opportunity) => item.status==='upcoming' && Boolean(item.opens_at && item.opens_at>today())
+const dateLabel = (value:string|null) => value ? new Date(value+'T00:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : 'To be announced'
+const upcoming = (item:Opportunity) => item.status==='upcoming' && (!item.opens_at || item.opens_at>today())
 const active = (item:Opportunity) => item.status!=='closed' && (!item.deadline || item.deadline >= today())
 
 function OpportunityCard({item}:{item:Opportunity}) {
