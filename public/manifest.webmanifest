@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Openleaf — Free Books & Reading",
-  "short_name": "Openleaf",
-  "description": "A quiet corner for stories, ideas and free reading.",
+  "name": "Naija Openleaf — Free Books & Reading",
+  "short_name": "Naija Openleaf",
+  "description": "A Nigerian platform for free reading, jobs, scholarships and grants.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
