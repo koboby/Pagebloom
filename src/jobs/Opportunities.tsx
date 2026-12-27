@@ -10,12 +10,14 @@ type Opportunity = {
   source_url:string; opens_at:string|null; deadline:string|null; status:'open'|'upcoming'|'closed';
   is_verified:boolean
 }
+const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-') }
 const dateLabel = (value:string|null) => value ? new Date(value+'T00:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : 'Not specified'
-const active = (item:Opportunity) => item.status!=='closed' && (!item.deadline || item.deadline >= new Date().toISOString().slice(0,10))
+const upcoming = (item:Opportunity) => item.status==='upcoming' && Boolean(item.opens_at && item.opens_at>today())
+const active = (item:Opportunity) => item.status!=='closed' && (!item.deadline || item.deadline >= today())
 
 function OpportunityCard({item}:{item:Opportunity}) {
   return <article className="opportunity-card">
-    <div className="opportunity-card-top"><span>{item.opportunity_type}</span><span className={item.status==='upcoming'?'upcoming':'open'}>{item.status==='upcoming'?'Opens soon':'Applications open'}</span></div>
+    <div className="opportunity-card-top"><span>{item.opportunity_type}</span><span className={upcoming(item)?'upcoming':'open'}>{upcoming(item)?'Opens soon':'Applications open'}</span></div>
     <h2><Link to={'/opportunities/'+item.slug}>{item.title}</Link></h2>
     <p className="opportunity-provider">{item.provider}</p>
     <p className="opportunity-description">{item.description}</p>
@@ -24,7 +26,7 @@ function OpportunityCard({item}:{item:Opportunity}) {
       {item.study_level&&<span><strong>Level</strong>{item.study_level}</span>}
       {item.country&&<span><strong>Eligibility</strong>{item.country}</span>}
     </div>
-    <div className="opportunity-card-bottom"><small>{item.status==='upcoming'?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</small><Link to={'/opportunities/'+item.slug}>Full details <ArrowRight size={15}/></Link></div>
+    <div className="opportunity-card-bottom"><small>{upcoming(item)?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</small><Link to={'/opportunities/'+item.slug}>Full details <ArrowRight size={15}/></Link></div>
   </article>
 }
 
@@ -63,10 +65,10 @@ export function OpportunityDetailPage() {
   }void load();return()=>{live=false}},[slug])
   if(loading)return <section className="page-intro container"><p>Loading opportunity…</p></section>
   if(!item || !active(item))return <section className="info-page container"><span className="eyebrow">OPPORTUNITY UNAVAILABLE</span><h1>This opportunity is no longer available.</h1><p>It may have closed or been removed after review.</p><Link className="button button-primary" to="/opportunities">Browse opportunities <ArrowRight size={16}/></Link></section>
-  const ready=item.status==='open' && (!item.opens_at || item.opens_at<=new Date().toISOString().slice(0,10))
+  const ready=!upcoming(item)
   return <article className="opportunity-detail container">
     <Link to="/opportunities" className="back-link"><ArrowLeft size={16}/> All scholarships & grants</Link>
-    <span className="eyebrow">{item.opportunity_type} · {item.status==='upcoming'?'Opening soon':'Applications open'}</span>
+    <span className="eyebrow">{item.opportunity_type} · {upcoming(item)?'Opening soon':'Applications open'}</span>
     <h1>{item.title}</h1><p className="opportunity-provider">{item.provider}</p>
     <div className="opportunity-detail-meta">
       {item.funding_amount&&<span><strong>Funding / award</strong>{item.funding_amount}</span>}
@@ -88,7 +90,7 @@ export function OpportunityDetailPage() {
         <div className="job-ad-notice"><span>ADVERTISEMENT</span><p>This page supports free access to opportunities through advertising.</p></div>
         <span className="eyebrow">APPLICATION</span>
         <h2>{ready?'Apply through the provider':'Applications open soon'}</h2>
-        <p><CalendarDays size={15}/> {item.status==='upcoming'?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</p>
+        <p><CalendarDays size={15}/> {upcoming(item)?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</p>
         {ready?<a className="button button-primary" href={item.application_url} target="_blank" rel="noopener noreferrer">Continue to official application <ArrowRight size={16}/></a>:<span className="job-no-apply">The application link will be available when the window opens.</span>}
         <p className="opportunity-disclaimer">Naija Openleaf is an independent information platform, not the awarding organisation. Confirm all conditions on the provider’s website before submitting personal documents or paying any fee.</p>
       </aside>
