@@ -229,3 +229,11 @@
 .opportunity-apply-panel .button{width:100%;justify-content:center;white-space:normal;text-align:center}
 .opportunity-disclaimer{font-size:12px!important;line-height:1.6!important;margin-top:20px}
 @media(max-width:760px){.opportunities-grid{grid-template-columns:1fr}.opportunity-detail-layout{grid-template-columns:1fr}.opportunity-apply-panel{position:static}.opportunity-card{padding:20px}.opportunity-card h2{font-size:21px}}
+
+/* Share controls for job and funding opportunity links */
+.share-link-button{appearance:none;border:1px solid var(--line,#d9d9d2);background:var(--surface,#fff);color:var(--ink,#243126);border-radius:999px;padding:9px 13px;font:600 12px/1.2 inherit;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s}
+.share-link-button:hover{background:var(--soft,#f4f2ed);border-color:var(--ink,#243126)}
+.share-link-button:focus-visible{outline:2px solid var(--ink,#243126);outline-offset:3px}
+.job-card-actions,.opportunity-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.detail-top-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+@media(max-width:520px){.detail-top-actions{align-items:flex-start}.job-card-actions,.opportunity-card-actions{gap:8px}.share-link-button{padding:8px 11px}}
