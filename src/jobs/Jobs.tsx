@@ -13,6 +13,21 @@ const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMo
 const expired = (job:Job) => Boolean(job.deadline && job.deadline < today())
 const lines = (value:string) => value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 
+function ShareLinkButton({title, path}:{title:string;path:string}) {
+  const [copied,setCopied]=useState(false)
+  async function share() {
+    const url=window.location.origin+path
+    if(navigator.share) {
+      try { await navigator.share({title,url}); return } catch(error) {
+        if(error instanceof Error && error.name==='AbortError') return
+      }
+    }
+    try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(()=>setCopied(false),2200) }
+    catch { const field=document.createElement('textarea'); field.value=url; field.style.position='fixed'; field.style.opacity='0'; document.body.appendChild(field); field.select(); const success=document.execCommand('copy'); document.body.removeChild(field); if(success){setCopied(true);window.setTimeout(()=>setCopied(false),2200)} }
+  }
+  return <button type="button" className="share-link-button" onClick={share} aria-label={copied?'Link copied':'Share or copy link'}>{copied?'Link copied':'Share / Copy link'}</button>
+}
+
 function JobCard({job}:{job:Job}) {
   return <article className="job-card">
     <div className="job-card-top"><span className="job-category">{job.category}</span>{job.is_featured&&<span className="job-featured">Featured</span>}</div>
@@ -22,7 +37,7 @@ function JobCard({job}:{job:Job}) {
     {job.salary&&<p className="job-salary">{job.salary}</p>}
     <p className="job-card-description">{job.description}</p>
     {job.requirements&&<div className="job-card-requirements"><strong>What they're looking for</strong><p>{lines(job.requirements).slice(0,2).join(' · ')}</p></div>}
-    <div className="job-card-bottom"><small>{job.deadline?'Apply by '+new Date(job.deadline+'T00:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'Deadline not specified'}</small><Link to={'/jobs/'+job.slug}>View opportunity <ArrowRight size={15}/></Link></div>
+    <div className="job-card-bottom"><small>{job.deadline?'Apply by '+new Date(job.deadline+'T00:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'Deadline not specified'}</small><div className="job-card-actions"><ShareLinkButton title={job.title} path={'/jobs/'+job.slug}/><Link to={'/jobs/'+job.slug}>View opportunity <ArrowRight size={15}/></Link></div></div>
   </article>
 }
 
@@ -50,7 +65,7 @@ export function JobDetailPage() {
   if(!job)return <section className="info-page container"><span className="eyebrow">OPPORTUNITY NOT FOUND</span><h1>This listing is unavailable.</h1><p>It may have expired or been removed.</p><Link className="button button-primary" to="/jobs">Browse current opportunities <ArrowRight size={16}/></Link></section>
   const isExpired=expired(job)
   const apply=job.application_url || (job.application_email?'mailto:'+job.application_email:'')
-  return <article className="job-detail container"><Link to="/jobs" className="back-link"><ArrowLeft size={16}/> All opportunities</Link>
+  return <article className="job-detail container"><div className="detail-top-actions"><Link to="/jobs" className="back-link"><ArrowLeft size={16}/> All opportunities</Link><ShareLinkButton title={job.title} path={'/jobs/'+job.slug}/></div>
     <span className="eyebrow">{job.category} · {job.employment_type}</span><h1>{job.title}</h1>
     <div className="job-detail-company">{job.company_name}{job.is_verified&&<span><CheckCircle2 size={15}/> Source checked by Naija Openleaf</span>}</div>
     <div className="job-detail-meta"><span><MapPin size={16}/>{job.location}</span><span><BriefcaseBusiness size={16}/>{job.work_mode}</span><span><Clock3 size={16}/>{job.employment_type}</span></div>
