@@ -15,6 +15,21 @@ const dateLabel = (value:string|null) => value ? new Date(value+'T00:00:00').toL
 const upcoming = (item:Opportunity) => item.status==='upcoming' && (!item.opens_at || item.opens_at>today())
 const active = (item:Opportunity) => item.status!=='closed' && (!item.deadline || item.deadline >= today())
 
+function ShareLinkButton({title, path}:{title:string;path:string}) {
+  const [copied,setCopied]=useState(false)
+  async function share() {
+    const url=window.location.origin+path
+    if(navigator.share) {
+      try { await navigator.share({title,url}); return } catch(error) {
+        if(error instanceof Error && error.name==='AbortError') return
+      }
+    }
+    try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(()=>setCopied(false),2200) }
+    catch { const field=document.createElement('textarea'); field.value=url; field.style.position='fixed'; field.style.opacity='0'; document.body.appendChild(field); field.select(); const success=document.execCommand('copy'); document.body.removeChild(field); if(success){setCopied(true);window.setTimeout(()=>setCopied(false),2200)} }
+  }
+  return <button type="button" className="share-link-button" onClick={share} aria-label={copied?'Link copied':'Share or copy link'}>{copied?'Link copied':'Share / Copy link'}</button>
+}
+
 function OpportunityCard({item}:{item:Opportunity}) {
   return <article className="opportunity-card">
     <div className="opportunity-card-top"><span>{item.opportunity_type}</span><span className={upcoming(item)?'upcoming':'open'}>{upcoming(item)?'Opens soon':'Applications open'}</span></div>
@@ -26,7 +41,7 @@ function OpportunityCard({item}:{item:Opportunity}) {
       {item.study_level&&<span><strong>Level</strong>{item.study_level}</span>}
       {item.country&&<span><strong>Eligibility</strong>{item.country}</span>}
     </div>
-    <div className="opportunity-card-bottom"><small>{upcoming(item)?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</small><Link to={'/opportunities/'+item.slug}>Full details <ArrowRight size={15}/></Link></div>
+    <div className="opportunity-card-bottom"><small>{upcoming(item)?'Opens '+dateLabel(item.opens_at):'Deadline '+dateLabel(item.deadline)}</small><div className="opportunity-card-actions"><ShareLinkButton title={item.title} path={'/opportunities/'+item.slug}/><Link to={'/opportunities/'+item.slug}>Full details <ArrowRight size={15}/></Link></div></div>
   </article>
 }
 
@@ -67,7 +82,7 @@ export function OpportunityDetailPage() {
   if(!item || !active(item))return <section className="info-page container"><span className="eyebrow">OPPORTUNITY UNAVAILABLE</span><h1>This opportunity is no longer available.</h1><p>It may have closed or been removed after review.</p><Link className="button button-primary" to="/opportunities">Browse opportunities <ArrowRight size={16}/></Link></section>
   const ready=!upcoming(item)
   return <article className="opportunity-detail container">
-    <Link to="/opportunities" className="back-link"><ArrowLeft size={16}/> All scholarships & grants</Link>
+    <div className="detail-top-actions"><Link to="/opportunities" className="back-link"><ArrowLeft size={16}/> All scholarships & grants</Link><ShareLinkButton title={item.title} path={'/opportunities/'+item.slug}/></div>
     <span className="eyebrow">{item.opportunity_type} · {upcoming(item)?'Opening soon':'Applications open'}</span>
     <h1>{item.title}</h1><p className="opportunity-provider">{item.provider}</p>
     <div className="opportunity-detail-meta">
